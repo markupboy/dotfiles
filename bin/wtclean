@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# wtclean -- remove worktrees and branches already integrated into the default branch
+# wtclean -- remove worktrees and branches already integrated into the default branch,
+# or whose upstream was deleted on the remote
 #
 # Run from inside a repo to sweep that repo. Run from a directory that isn't a
 # repo to sweep every immediate child directory that is one (no recursion).
@@ -24,9 +25,13 @@ usage() {
 	echo "Sweeps DIR (default: current directory) when it is a repo, otherwise"
 	echo "sweeps each immediate child directory that is a repo."
 	echo ""
+	echo "Removes branches integrated into the default branch, and branches whose"
+	echo "upstream was deleted on the remote. Never-pushed branches and worktrees"
+	echo "with uncommitted changes are kept."
+	echo ""
 	echo "Options:"
 	echo "  -n, --dry-run   List what would be removed without removing it"
-	echo "      --no-fetch  Skip 'git fetch --prune' before checking merge status"
+	echo "      --no-fetch  Skip 'git fetch --prune' (gone upstreams are then not detected)"
 	echo "  -h, --help      Show this help message and exit"
 	exit
 }
@@ -93,6 +98,7 @@ git_common_dir() {
 # row and reads as "integrated" into itself.
 # shellcheck disable=SC2016  # $default is a jq variable, not a shell one
 CANDIDATE_QUERY='.repo.default_branch as $default
+	| ($gone | split("\n")) as $gonelist
 	| .items[]
 	| select(.branch != null and .branch != $default)
 	| select(((.worktree.main // false) or (.worktree.current // false)) | not)
@@ -102,8 +108,15 @@ CANDIDATE_QUERY='.repo.default_branch as $default
 		.worktree.changes.renamed,
 		.worktree.changes.deleted,
 		.worktree.changes.conflicted] | any(. == true) | not)
-	| [.branch, .display.state, $default]
+	| [.branch, .display.state, $default, (.branch | IN($gonelist[]))]
 	| @tsv'
+
+# Local branches whose upstream was configured but no longer exists on the remote.
+# Branches that were never pushed have no upstream and are not listed.
+gone_branches() {
+	git -C "$1" for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads |
+		awk '$2 == "[gone]" { print $1 }'
+}
 
 removed_total=0
 failed_total=0
@@ -126,7 +139,7 @@ has_merged_pr_for_tip() {
 
 sweep_repo() {
 	local dir="$1"
-	local label candidates branch state default_branch tip output json force_delete
+	local label candidates branch state default_branch is_gone tip output json force_delete reason
 	local -a remove_args
 
 	label="$(basename "$(dirname "$(git_common_dir "$dir")")")"
@@ -143,39 +156,44 @@ sweep_repo() {
 		return
 	fi
 
-	candidates="$(printf '%s' "$json" | jq -r "$CANDIDATE_QUERY")"
+	candidates="$(printf '%s' "$json" | jq -r --arg gone "$(gone_branches "$dir")" "$CANDIDATE_QUERY")"
 	if [[ -z "$candidates" ]]; then
 		echo "    nothing to sweep"
 		return
 	fi
 
-	while IFS=$'\t' read -r branch state default_branch; do
+	while IFS=$'\t' read -r branch state default_branch is_gone; do
 		[[ -n "$branch" ]] || continue
 
 		remove_args=(--foreground --yes)
 		force_delete=false
+		reason=""
 		if [[ "$state" != "integrated" && "$state" != "empty" ]]; then
 			tip="$(git -C "$dir" rev-parse --verify "refs/heads/$branch" 2>/dev/null)" || continue
-			has_merged_pr_for_tip "$dir" "$branch" "$default_branch" "$tip" || continue
+			if [[ "$is_gone" == "true" ]]; then
+				reason=" (upstream gone)"
+			else
+				has_merged_pr_for_tip "$dir" "$branch" "$default_branch" "$tip" || continue
+			fi
 			remove_args+=(-D)
 			force_delete=true
 		fi
 
 		if [[ "$DRY_RUN" == "true" ]]; then
-			echo "    would remove $branch"
+			echo "    would remove $branch$reason"
 			removed_total=$((removed_total + 1))
 			continue
 		fi
 
 		if [[ "$force_delete" == "true" ]] \
 			&& [[ "$(git -C "$dir" rev-parse --verify "refs/heads/$branch" 2>/dev/null)" != "$tip" ]]; then
-			echo "    skipped $branch (branch changed during PR check)" >&2
+			echo "    skipped $branch (branch changed before removal)" >&2
 			failed_total=$((failed_total + 1))
 			continue
 		fi
 
 		if output="$(wt -C "$dir" remove "${remove_args[@]}" "$branch" 2>&1)"; then
-			echo "    removed $branch"
+			echo "    removed $branch$reason"
 			removed_total=$((removed_total + 1))
 		else
 			echo "    failed $branch" >&2
