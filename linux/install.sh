@@ -15,6 +15,7 @@ if command -v apt-get >/dev/null 2>&1; then
   if [ -n "$missing" ]; then
     echo "  Installing missing Linuxbrew build dependencies:$missing"
     sudo apt-get update
+    # shellcheck disable=SC2086
     sudo apt-get install -y $missing
   else
     echo "  Linuxbrew build dependencies already installed, skipping."

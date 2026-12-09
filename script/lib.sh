@@ -2,6 +2,7 @@
 #
 # Shared helpers for the dotfiles scripts. Source this, don't run it.
 
+# shellcheck disable=SC2034
 collision_action=""   # skip|overwrite|backup, set by the last prompt_collision
 link_all_action=""    # sticky [S]/[O]/[B] answer, reused for the rest of the run
 

@@ -22,6 +22,7 @@ else
 
   # stdin is /dev/null here, so Homebrew runs non-interactive and can't prompt for a sudo password
   if [[ "$(uname)" == "Linux" && "$EUID" -ne 0 ]]; then
+    # shellcheck disable=SC2024
     sudo -v </dev/tty
   fi
 

@@ -128,13 +128,14 @@ has_merged_pr_for_tip() {
 	local tip="$4"
 
 	command -v gh &>/dev/null || return 1
-	(
+	local tips
+	tips="$(
 		cd "$dir" &&
 			gh pr list --state merged --base "$default_branch" --head "$branch" \
 				--json headRefOid --limit 100 \
-				--jq '.[].headRefOid' 2>/dev/null |
-			grep -qxF "$tip"
-	)
+				--jq '.[].headRefOid' 2>/dev/null
+	)" || return 1
+	grep -qxF "$tip" <<<"$tips"
 }
 
 sweep_repo() {
@@ -218,7 +219,7 @@ else
 
 		# Sibling worktrees of one repo share a .git dir; sweep it once.
 		common_dir="$(git_common_dir "$child")"
-		if printf '%s' "$swept_repos" | grep -qxF "$common_dir"; then
+		if grep -qxF "$common_dir" <<<"$swept_repos"; then
 			continue
 		fi
 		swept_repos="$swept_repos$common_dir"$'\n'
