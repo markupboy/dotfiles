@@ -9,6 +9,7 @@ leader("p", "client.palette.toggle")
 leader("n", "session.new")
 leader("shift+n", "session.new.on_host")
 leader("cmd+k", "session.switch")
+leader("cmd+shift+w", "session.undo_close")
 
 -- tabs
 leader("t", "client.tab.new")
