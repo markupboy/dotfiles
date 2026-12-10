@@ -1,4 +1,4 @@
-function _wtpr_open --description "open one PR as a worktree and herdr workspace"
+function _wtpr_open --description "open one PR as a worktree and herdr workspace or rex tab"
     set -l pr $argv[1]
 
     # worktrunk resolves pr:N itself, but only it knows the branch afterwards.
@@ -17,5 +17,5 @@ function _wtpr_open --description "open one PR as a worktree and herdr workspace
     end
 
     _wtpr_sync $pr $wt_path
-    _wt_herdr_open $wt_path "PR #$pr" "pr-$pr" /pr-review
+    _wt_open $wt_path "PR #$pr" "pr-$pr" /pr-review
 end

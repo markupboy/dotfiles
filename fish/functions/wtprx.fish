@@ -1,4 +1,9 @@
-function wtprx --description "close a PR's herdr workspace"
+function wtprx --description "close a PR's herdr workspace or rex tab"
+    if test (_wt_mux) = rex
+        _wtprx_rex $argv
+        return
+    end
+
     set -l ws
     if test -n "$argv[1]"
         # Match the label wtpr set. Resolve by label rather than `wt switch`, which

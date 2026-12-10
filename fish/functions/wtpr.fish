@@ -15,9 +15,4 @@ function wtpr --description 'quickly spawn PR review sessions from a list of ide
         echo "wtpr: failed: $failed" >&2
         return 1
     end
-
-    # allow_nested is off, so only attach when we aren't already inside herdr
-    if not set -q HERDR_ENV
-        exec herdr
-    end
 end

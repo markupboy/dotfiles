@@ -1,4 +1,4 @@
-function wtc --description 'create a worktree and open it as a herdr workspace running an agent'
+function wtc --description 'create a worktree and open it in herdr or rex running an agent'
     set -l branch $argv[1]
     if test -z "$branch"
         # Bare `wt switch` opens an fzf picker, which has nowhere to draw from here.
@@ -21,10 +21,6 @@ function wtc --description 'create a worktree and open it as a herdr workspace r
     set -l agent (string join '' wt- (string lower -- $branch | string replace -ra '[^a-z0-9]+' -) \
         | string sub -l 32)
 
-    _wt_herdr_open $wt_path $branch $agent
+    _wt_open $wt_path $branch $agent
     or return 1
-
-    if not set -q HERDR_ENV
-        exec herdr
-    end
 end

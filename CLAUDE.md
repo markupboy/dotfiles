@@ -258,6 +258,17 @@ and `nvim/ftdetect/` hold per-filetype settings. See `nvim/CHEATSHEET.md` (and
   herdr only registers the finished directory with `herdr worktree open`. Never
   `herdr worktree create`, which would cut worktrunk out and skip the hooks.
 
+  `wtc`, `wtpr` and `wtprx` drive herdr or rex, chosen by `_wt_mux`: `HERDR_ENV`
+  set means herdr, anything else (inside rex or a plain terminal) means rex. The
+  rex side (`_wt_rex_open`) opens one tab per worktree, labelled like the herdr
+  workspace, with the agent on the left and lazygit on the right; an existing tab
+  with that label is just focused. Outside rex it uses a session named after the
+  repo (`_wt_rex_session`, created on demand) and selects it in the app client.
+  Rex has no agent API, so `_wt_rex_agent` types `ai <prompt>` into the pane's
+  shell and polls the screen for the folder-trust dialog to answer it. That is
+  best effort; a miss leaves the dialog for the user. Herdr is no longer attached
+  from a plain terminal.
+
   `bin/wtclean` (bash) sweeps merged worktrees and branches: it asks `wt list
   --format json --branches` for rows whose state is `integrated` or `empty` and feeds
   them to `wt remove`, after a `git fetch --prune`. Given a repo it sweeps that repo;
