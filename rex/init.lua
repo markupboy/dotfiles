@@ -37,3 +37,17 @@ leader("k", "pane.focus.up")
 leader("l", "pane.focus.right")
 leader("z", "pane.zoom")
 leader("alt+f", "pane.float")
+
+rex.action{
+  name  = "autoname",
+  title = "Name Sessions After Folders",
+  run   = function()
+    local home = os.getenv("HOME")
+    local cli = home .. "/Library/Application Support/com.superlogical.rex/RexServer"
+      .. "/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+    local r, err = rex.exec({ cli, "do", home .. "/.config/rex/autoname.lua" })
+    if not r then error(err, 0) end
+    if not r.ok then error(r.stderr, 0) end
+  end,
+}
+leader("r", "autoname")

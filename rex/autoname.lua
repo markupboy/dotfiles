@@ -77,4 +77,3 @@ local function sync()
 end
 
 sync()
-if not rex.args.dry then rex.every(2, sync) end
