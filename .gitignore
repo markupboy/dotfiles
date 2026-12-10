@@ -59,3 +59,6 @@ fish/completions/*
 ehthumbs.db
 Icon?
 Thumbs.db
+
+# rex config backups
+rex/*.bak

@@ -51,7 +51,7 @@ Remote one-liner install: `curl -fsSL .../script/remote.sh | bash` — clones to
    them with `find`). Example: `git/gitconfig.symlink` → `~/.gitconfig`.
 2. **Whole topic directories → `~/.config/<same name>`**, linked by
    `script/link-config` from its `CONFIG_LINKS` list: `fish`, `ghostty`, `herdr`,
-   `nvim`, `worktrunk`. Adding a config topic means adding one line to that list — the
+   `nvim`, `rex`, `worktrunk`. Adding a config topic means adding one line to that list — the
    topic directory is named after its `~/.config` entry, so there is no mapping to
    maintain and no per-topic `install.sh`. `script/install` runs it before the
    installer loop.

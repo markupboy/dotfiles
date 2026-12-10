@@ -16,6 +16,7 @@ CONFIG_LINKS=(
   ghostty
   herdr
   nvim
+  rex
   worktrunk
 )
 
