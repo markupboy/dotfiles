@@ -17,7 +17,7 @@ function _wt_rex_open --description "open a worktrunk checkout as a rex tab runn
         or return 1
         set win (echo $created | jq -r .window_id)
         set -l block (echo $created | jq -r '.block_ids[0]')
-        rex split -b $block --split=right -c $wt_path --focus=false --json -- lazygit >/dev/null
+        rex split -b $block --split=right -c $wt_path --focus=false --json -- nvim >/dev/null
         _wt_rex_agent $block $prompt
     end
 

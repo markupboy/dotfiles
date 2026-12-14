@@ -227,7 +227,7 @@ and `nvim/ftdetect/` hold per-filetype settings. See `nvim/CHEATSHEET.md` (and
   `_wt_herdr_agent` returns silently. Focus the workspace *after* the layout is
   built, not via `worktree open --focus`: focusing first strands the calling pane
   mid-run, which is what made these functions look like they hung.
-  `_wt_herdr_open` lays out a fresh workspace as the agent on the left and lazygit
+  `_wt_herdr_open` lays out a fresh workspace as the agent on the left and nvim
   in a right split, both in the checkout. herdr-reviewr is deliberately not
   installed: it hooks `worktree.opened` and adds its own pane to every worktree
   workspace.
@@ -261,7 +261,7 @@ and `nvim/ftdetect/` hold per-filetype settings. See `nvim/CHEATSHEET.md` (and
   `wtc`, `wtpr` and `wtprx` drive herdr or rex, chosen by `_wt_mux`: `HERDR_ENV`
   set means herdr, anything else (inside rex or a plain terminal) means rex. The
   rex side (`_wt_rex_open`) opens one tab per worktree, labelled like the herdr
-  workspace, with the agent on the left and lazygit on the right; an existing tab
+  workspace, with the agent on the left and nvim on the right; an existing tab
   with that label is just focused. Outside rex it uses a session named after the
   repo (`_wt_rex_session`, created on demand) and selects it in the app client.
   Rex has no agent API, so `_wt_rex_agent` types `ai <prompt>` into the pane's
