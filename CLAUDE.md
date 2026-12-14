@@ -265,9 +265,8 @@ and `nvim/ftdetect/` hold per-filetype settings. See `nvim/CHEATSHEET.md` (and
   with that label is just focused. Outside rex it uses a session named after the
   repo (`_wt_rex_session`, created on demand) and selects it in the app client.
   Rex has no agent API, so `_wt_rex_agent` types `ai <prompt>` into the pane's
-  shell and polls the screen for the folder-trust dialog to answer it. That is
-  best effort; a miss leaves the dialog for the user. Herdr is no longer attached
-  from a plain terminal.
+  shell. A fresh checkout's folder-trust dialog is left for the user to answer.
+  Herdr is no longer attached from a plain terminal.
 
   `bin/wtclean` (bash) sweeps merged worktrees and branches: it asks `wt list
   --format json --branches` for rows whose state is `integrated` or `empty` and feeds
