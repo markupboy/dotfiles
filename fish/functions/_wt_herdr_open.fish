@@ -2,7 +2,8 @@ function _wt_herdr_open --description "open a worktrunk checkout as a herdr work
     set -l wt_path $argv[1]
     set -l label $argv[2]
     set -l agent $argv[3]
-    set -l prompt $argv[4..-1]
+    set -l side $argv[4]
+    set -l prompt $argv[5..-1]
 
     # herdr matches --path against a repo it already tracks, so it needs the repo to
     # resolve against; without --cwd it just answers worktree_not_found.
@@ -30,9 +31,9 @@ function _wt_herdr_open --description "open a worktrunk checkout as a herdr work
 
     if test (echo $opened | jq -r '.result.already_open') != true
         set -l pane (echo $opened | jq -r '.result.root_pane.pane_id')
-        set -l vim_pane (herdr pane split $pane --direction right --cwd $wt_path --no-focus \
+        set -l side_pane (herdr pane split $pane --direction right --cwd $wt_path --no-focus \
             | jq -r '.result.pane.pane_id')
-        and herdr pane run $vim_pane nvim >/dev/null
+        and herdr pane run $side_pane $side >/dev/null
         _wt_herdr_agent $agent $pane $wt_path $prompt
     end
 

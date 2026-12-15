@@ -17,5 +17,5 @@ function _wtpr_open --description "open one PR as a worktree and herdr workspace
     end
 
     _wtpr_sync $pr $wt_path
-    _wt_open $wt_path "PR #$pr" "pr-$pr" /pr-review
+    _wt_open $wt_path "PR #$pr" "pr-$pr" "nvim ." /pr-review
 end

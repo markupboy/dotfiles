@@ -30,6 +30,6 @@ function wtc --description 'create or reuse a worktree and open it in herdr or r
     set -l agent (string join '' wt- (string lower -- $branch | string replace -ra '[^a-z0-9]+' -) \
         | string sub -l 32)
 
-    _wt_open $wt_path $branch $agent
+    _wt_open $wt_path $branch $agent lazygit
     or return 1
 end

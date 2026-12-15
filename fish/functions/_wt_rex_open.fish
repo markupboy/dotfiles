@@ -1,7 +1,8 @@
 function _wt_rex_open --description "open a worktrunk checkout as a rex tab running an agent"
     set -l wt_path $argv[1]
     set -l label $argv[2]
-    set -l prompt $argv[4..-1]
+    set -l side $argv[4]
+    set -l prompt $argv[5..-1]
 
     # Outside rex there is no session to default to, so use one named after the repo.
     set -l session (_wt_rex_session --create $wt_path)
@@ -17,7 +18,7 @@ function _wt_rex_open --description "open a worktrunk checkout as a rex tab runn
         or return 1
         set win (echo $created | jq -r .window_id)
         set -l block (echo $created | jq -r '.block_ids[0]')
-        rex split -b $block --split=right -c $wt_path --focus=false --json -- nvim >/dev/null
+        rex split -b $block --split=right -c $wt_path --focus=false --json -- (string split " " -- $side) >/dev/null
         _wt_rex_agent $block $prompt
     end
 
