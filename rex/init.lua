@@ -39,6 +39,32 @@ leader("l", "pane.focus.right")
 leader("z", "pane.zoom")
 leader("alt+f", "pane.float")
 
+local function open_right(command)
+  return function(ctx)
+    local term = "com.superlogical.terminal"
+    local res = rex.block.call(term, "pwd", { block_id = ctx.block_id })
+    local cwd = res and res.pwd and res.pwd:gsub("^file://[^/]*", ""):gsub("%%(%x%x)", function(h)
+      return string.char(tonumber(h, 16))
+    end)
+    local _, err = rex.session.new_split{
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side      = "after",
+      focus     = true,
+      layout    = rex.layout.block{
+        flavor  = "com.superlogical.terminal.shell",
+        options = { command = command, cwd = cwd },
+      },
+    }
+    if err ~= nil then error(err, 0) end
+  end
+end
+
+rex.action{ name = "nvim_right", title = "Open Neovim in Right Pane", run = open_right({ "nvim", "." }) }
+rex.action{ name = "lazygit_right", title = "Open Lazygit in Right Pane", run = open_right({ "lazygit" }) }
+leader("cmd+v", "nvim_right")
+leader("cmd+l", "lazygit_right")
+
 rex.action{
   name  = "autoname",
   title = "Name Sessions After Folders",
