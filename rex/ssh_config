@@ -1,0 +1,2 @@
+Match exec "/bin/sh -c '[ x$TERM = xxterm-rex ]'"
+    SetEnv TERM=xterm-256color
